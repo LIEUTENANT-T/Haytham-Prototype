@@ -35,22 +35,20 @@ public class shotAnglePreview : MonoBehaviour
 
         for (int i = 0; i < reflectionNumber; i++)
         {
-            if (Physics.Raycast(m_ray.origin, m_ray.direction, out hit, remainingRange))
+            if (Physics.Raycast(m_ray.origin, m_ray.direction, out hit, remainingRange, layerMask))
             {
-                if (hit.transform.CompareTag("Mirror"))
-                {
                     m_lineRenderer.positionCount += 1;
                     m_lineRenderer.SetPosition(m_lineRenderer.positionCount - 1, hit.point);
 
                     remainingRange -= Vector3.Distance(m_ray.origin, hit.point);
 
-                    m_ray = new Ray(hit.point, Vector3.Reflect(m_direction, hit.normal));
-                }
-                else
-                {
-                    m_lineRenderer.positionCount += 1;
-                    m_lineRenderer.SetPosition(m_lineRenderer.positionCount - 1, m_ray.origin + (m_ray.direction * remainingRange));
-                }
+                    m_ray = new Ray(hit.point, Vector3.Reflect(m_ray.direction, hit.normal));
+                    
+            }
+            else
+            {
+                m_lineRenderer.positionCount += 1;
+                m_lineRenderer.SetPosition(m_lineRenderer.positionCount - 1, m_ray.origin + (m_ray.direction * remainingRange));
             }
         }
         if (Physics.Raycast(transform.position, transform.forward, out hit, remainingRange))

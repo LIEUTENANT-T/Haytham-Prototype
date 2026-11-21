@@ -19,6 +19,7 @@ public class PlayerController : MonoBehaviour
     [Header("References")]
     public Transform m_mainCamera;
     private InputAction m_moveAction;
+    [SerializeField] InputActionReference m_quitAction;
 
     [SerializeField] private LayerMask m_tutorialLayerMask;
 
@@ -40,6 +41,7 @@ public class PlayerController : MonoBehaviour
         m_characterController = GetComponent<CharacterController>();
         m_moveAction = InputSystem.actions.FindAction("Move");
         m_jumpInput = InputSystem.actions.FindAction("Jump");
+        
     }
 
     private void OnEnable()
@@ -48,6 +50,7 @@ public class PlayerController : MonoBehaviour
         m_moveAction.canceled += StoreMovementInput;
 
         m_jumpInput.started += Jump;
+        m_quitAction.action.performed += QuitGame;
     }
 
     private void OnDisable()
@@ -56,6 +59,7 @@ public class PlayerController : MonoBehaviour
         m_moveAction.canceled -= StoreMovementInput;
 
         m_jumpInput.performed -= Jump;
+        m_quitAction.action.performed -= QuitGame;
     }
 
     // Start is called before the first frame update
@@ -143,5 +147,10 @@ public class PlayerController : MonoBehaviour
         {
             UIManager.Instance.m_popUpText.enabled = false;
         }
+    }
+
+    private void QuitGame(InputAction.CallbackContext context)
+    {
+        Application.Quit();
     }
 }

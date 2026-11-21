@@ -164,5 +164,10 @@ public class ObjectPlacer : MonoBehaviour
         }
 
         m_placedObjects.RemoveAll(obj => obj != null);
+
+        Dictionary<string, object> data = new Dictionary<string, object>();
+        data.Add ("Player Position", PlayerController.instance.transform.position);
+
+        AnalyticsManager.SendCustomEvent("Mirrors Reset", data);
     }
 }
