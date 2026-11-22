@@ -14,6 +14,7 @@ public class Projectile : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        UIManager.Instance.m_chargeCount.enabled = true;
         m_currentLifespan = m_projectileLifetime;
     }
 
@@ -27,6 +28,8 @@ public class Projectile : MonoBehaviour
         {
             Destroy(this.gameObject);
         }
+
+        UIManager.Instance.m_chargeCount.text = ("Charge: " + m_projectileCharge.ToString());
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -68,5 +71,10 @@ public class Projectile : MonoBehaviour
     {
         this.direction = direction;
         rb.linearVelocity = this.direction * m_projectileSpeed;
+    }
+
+    private void OnDestroy()
+    {
+        UIManager.Instance.m_chargeCount.enabled = false;
     }
 }

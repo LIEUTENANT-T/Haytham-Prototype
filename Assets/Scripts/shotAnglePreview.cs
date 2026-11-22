@@ -11,7 +11,7 @@ public class shotAnglePreview : MonoBehaviour
     [Header("Indicator Settings")]
     public LayerMask layerMask;
     public float range;
-    public int reflectionNumber;
+    public int m_reflectionMax;
 
     private LineRenderer m_lineRenderer;
     private RaycastHit hit;
@@ -33,17 +33,18 @@ public class shotAnglePreview : MonoBehaviour
 
         float remainingRange = range;
 
-        for (int i = 0; i < reflectionNumber; i++)
+        for (int i = 0; i < m_reflectionMax; i++)
         {
             if (Physics.Raycast(m_ray.origin, m_ray.direction, out hit, remainingRange, layerMask))
             {
-                    m_lineRenderer.positionCount += 1;
-                    m_lineRenderer.SetPosition(m_lineRenderer.positionCount - 1, hit.point);
+                m_lineRenderer.positionCount += 1;
+                m_lineRenderer.SetPosition(m_lineRenderer.positionCount - 1, hit.point);
 
-                    remainingRange -= Vector3.Distance(m_ray.origin, hit.point);
+                remainingRange -= Vector3.Distance(m_ray.origin, hit.point);
 
-                    m_ray = new Ray(hit.point, Vector3.Reflect(m_ray.direction, hit.normal));
-                    
+                m_ray = new Ray(hit.point, Vector3.Reflect(m_ray.direction, hit.normal));
+
+
             }
             else
             {
@@ -51,6 +52,7 @@ public class shotAnglePreview : MonoBehaviour
                 m_lineRenderer.SetPosition(m_lineRenderer.positionCount - 1, m_ray.origin + (m_ray.direction * remainingRange));
             }
         }
+
         if (Physics.Raycast(transform.position, transform.forward, out hit, remainingRange))
         {   
             if (hit.transform.CompareTag("Mirror"))
@@ -67,7 +69,6 @@ public class shotAnglePreview : MonoBehaviour
 
                 m_lineRenderer.startColor = hiddenColour;
                 m_lineRenderer.endColor = hiddenColour;
-
             }
         }
     }
