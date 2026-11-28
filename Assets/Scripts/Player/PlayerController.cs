@@ -1,6 +1,7 @@
 using Abertay.Analytics;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -17,15 +18,19 @@ public class PlayerController : MonoBehaviour
     private InputAction m_jumpInput;
 
     [Header("References")]
+    public CinemachineCamera m_fpsCamera;
     public Transform m_mainCamera;
     private InputAction m_moveAction;
     [SerializeField] InputActionReference m_quitAction;
+    [SerializeField] InputActionReference m_freeCamAction;
 
     [SerializeField] private LayerMask m_tutorialLayerMask;
 
     [HideInInspector] public CharacterController m_characterController;
     private Vector2 m_moveInput;
     private float m_verticalVelocity;
+
+    public bool freeCam = false;
 
     public Transform m_respawnPoint;
 
@@ -51,6 +56,8 @@ public class PlayerController : MonoBehaviour
 
         m_jumpInput.started += Jump;
         m_quitAction.action.performed += QuitGame;
+
+        m_freeCamAction.action.performed += HandleFreeCamToggle;
     }
 
     private void OnDisable()
@@ -60,13 +67,10 @@ public class PlayerController : MonoBehaviour
 
         m_jumpInput.performed -= Jump;
         m_quitAction.action.performed -= QuitGame;
+
+        m_freeCamAction.action.performed -= HandleFreeCamToggle;
     }
 
-    // Start is called before the first frame update
-    void Start()
-    {
-
-    }
 
     // Update is called once per frame
     void Update()
@@ -91,6 +95,9 @@ public class PlayerController : MonoBehaviour
 
     private void HandleMovement()
     {
+        if (freeCam)
+            return;
+
         var move = m_mainCamera.TransformDirection(new Vector3(m_moveInput.x, 0, m_moveInput.y));
         var currentSpeed = m_moveSpeed;
         var movement = move * currentSpeed;
@@ -101,6 +108,9 @@ public class PlayerController : MonoBehaviour
 
     private void Jump(InputAction.CallbackContext context)
     {
+        if (freeCam)
+            return;
+
         if (m_characterController.isGrounded)
         {
             m_verticalVelocity = m_jumpForce;
@@ -152,5 +162,22 @@ public class PlayerController : MonoBehaviour
     private void QuitGame(InputAction.CallbackContext context)
     {
         Application.Quit();
+    }
+
+    private void HandleFreeCamToggle(InputAction.CallbackContext context)
+    {
+        if (freeCam)
+        {
+            m_fpsCamera.Priority = 1;
+            FreeCamController.instance.freeCam.Priority = 0;
+            freeCam = false;
+        }
+        else
+        {
+            m_fpsCamera.Priority = 0;
+            FreeCamController.instance.freeCam.Priority = 1;
+            freeCam = true;
+        }
+
     }
 }

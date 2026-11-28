@@ -37,10 +37,20 @@ public class Projectile : MonoBehaviour
         if (collision.gameObject.tag == "Mirror")
         {
             var firstContact = collision.contacts[0];
+            var mirror = collision.gameObject.GetComponent<Mirror>();
             m_projectileCharge++;
-            //Vector3 newVelocity = firstContact.normal;
-            Vector3 newVelocity = Vector3.Reflect(direction, firstContact.normal);
-            Shoot(newVelocity);
+            if (mirror != null)
+            {
+                Vector3 newVelocity = (Vector3.Reflect(direction, firstContact.normal) + mirror.intendedDirection) * 0.5f;
+                Shoot(newVelocity);
+            }
+            else
+            {
+                Vector3 newVelocity = Vector3.Reflect(direction, firstContact.normal);
+                Shoot(newVelocity);
+            }
+
+
             m_currentLifespan = m_projectileLifetime;
         }
         if (collision.gameObject.tag == "Teleport")
@@ -49,6 +59,10 @@ public class Projectile : MonoBehaviour
             PlayerController.instance.gameObject.transform.position = this.transform.position;
             PlayerController.instance.m_characterController.enabled = true;
 
+            Destroy(this.gameObject);
+        }
+        if (collision.gameObject.tag != "Teleport" && collision.gameObject.tag != "Mirror" && collision.gameObject.tag != "Forcefield")
+        {
             Destroy(this.gameObject);
         }
     }
