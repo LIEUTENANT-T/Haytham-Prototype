@@ -6,35 +6,34 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
-public class PlayerController : MonoBehaviour
+public class PlayerController : MonoBehaviour   ///---THIS SCRIPT CONTROLS THE PLAYER'S MOVEMENTS/INPUTS ETC---
 {
-    [Header("Speed")]
-    [SerializeField] private float m_moveSpeed = 8f;
+    [Header("Movement")]
+    [SerializeField] private float m_moveSpeed = 8f; //The speed at which the player moves
 
     [Header("Jump")]
-    [SerializeField] private float m_jumpForce = 8f;
-    [SerializeField] private float m_gravity = -10f;
-    [SerializeField] private float m_initialFallVelocity = -2f;
-    private InputAction m_jumpInput;
+    [SerializeField] private float m_jumpForce = 8f; //The force of the player's jump
+    [SerializeField] private float m_gravity = -10f; //The gravity value applied to the player
+    [SerializeField] private float m_initialFallVelocity = -2f; //Initial downward force applied when falling 
 
     [Header("References")]
     public CinemachineCamera m_fpsCamera;
     public Transform m_mainCamera;
-    private InputAction m_moveAction;
-    [SerializeField] InputActionReference m_quitAction;
-    [SerializeField] InputActionReference m_freeCamAction;
+    [SerializeField] private InputActionReference m_moveAction; //The move action found on the player action map
+    [SerializeField] private InputActionReference m_quitAction; //The quit action found on the player action map
+    [SerializeField] private InputActionReference m_freeCamAction; //The freecam action found on the player action map
+    [SerializeField] private InputActionReference m_jumpAction; //The jump action found on the player action map
+    [SerializeField] private LayerMask m_tutorialLayerMask; //Layer mask used for Raycast to detect tutorial orbs
 
-    [SerializeField] private LayerMask m_tutorialLayerMask;
+    [HideInInspector] public CharacterController m_characterController; 
+    private Vector2 m_moveInput; //Move input vector from 
+    private float m_verticalVelocity; //The player's current vertical velocity
 
-    [HideInInspector] public CharacterController m_characterController;
-    private Vector2 m_moveInput;
-    private float m_verticalVelocity;
+    public bool freeCam = false; //Is the player in freecam mode?
 
-    public bool freeCam = false;
+    public Transform m_respawnPoint; //The point at which the player respawns after death
 
-    public Transform m_respawnPoint;
-
-    public static PlayerController instance;
+    public static PlayerController instance; 
 
     private void Awake()
     { 
@@ -44,31 +43,29 @@ public class PlayerController : MonoBehaviour
         }
 
         m_characterController = GetComponent<CharacterController>();
-        m_moveAction = InputSystem.actions.FindAction("Move");
-        m_jumpInput = InputSystem.actions.FindAction("Jump");
         
     }
 
     private void OnEnable()
     {
-        m_moveAction.performed += StoreMovementInput;
-        m_moveAction.canceled += StoreMovementInput;
+        m_moveAction.action.performed += StoreMovementInput; //Calls the StoreMovementInput function when the move action is performed
+        m_moveAction.action.canceled += StoreMovementInput; //Calls the StoreMovementInput function when the move action is cancelled
 
-        m_jumpInput.started += Jump;
-        m_quitAction.action.performed += QuitGame;
+        m_jumpAction.action.started += Jump; //Calls the Jump function when the jump action is started
+        m_quitAction.action.performed += QuitGame; //Calls the QuitGame function when the Quit action is performed
 
-        m_freeCamAction.action.performed += HandleFreeCamToggle;
+        //m_freeCamAction.action.performed += HandleFreeCamToggle; //Calls the HandleFreeCamToggle function when the FreeCam action is performed
     }
 
-    private void OnDisable()
+    private void OnDisable() //Unsubscribe from input events when disabled
     {
-        m_moveAction.performed -= StoreMovementInput;
-        m_moveAction.canceled -= StoreMovementInput;
+        m_moveAction.action.performed -= StoreMovementInput; 
+        m_moveAction.action.canceled -= StoreMovementInput;
 
-        m_jumpInput.performed -= Jump;
+        m_jumpAction.action.performed -= Jump;
         m_quitAction.action.performed -= QuitGame;
 
-        m_freeCamAction.action.performed -= HandleFreeCamToggle;
+        //m_freeCamAction.action.performed -= HandleFreeCamToggle;
     }
 
 
@@ -82,52 +79,51 @@ public class PlayerController : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.tag == "Hazard")
+        if (collision.gameObject.tag == "Hazard") //If the player collides with a hazard, kill the player
         {
             Die();
         }
     }
 
-    private void StoreMovementInput(InputAction.CallbackContext context)
+    private void StoreMovementInput(InputAction.CallbackContext context) //Stores the current movement input acquired from the move action
     {
         m_moveInput = context.ReadValue<Vector2>();
     }
 
     private void HandleMovement()
     {
-        if (freeCam)
+        if (freeCam) //If the player is in freecam mode, do not process player movement
             return;
 
-        var move = m_mainCamera.TransformDirection(new Vector3(m_moveInput.x, 0, m_moveInput.y));
-        var currentSpeed = m_moveSpeed;
-        var movement = move * currentSpeed;
-        movement.y = m_verticalVelocity;
+        var move = m_mainCamera.TransformDirection(new Vector3(m_moveInput.x, 0, m_moveInput.y)); //Calculates the movement direction based on the player's input
+        var movement = move * m_moveSpeed; //Apply the movement speed
+        movement.y = m_verticalVelocity; //Apply vertical velocity
 
-        m_characterController.Move(movement * Time.deltaTime);
+        m_characterController.Move(movement * Time.deltaTime); //Move the character based on the calculated movement
     }
 
     private void Jump(InputAction.CallbackContext context)
     {
-        if (freeCam)
+        if (freeCam) //If the player is in freecam mode, do not process the jump
             return;
 
-        if (m_characterController.isGrounded)
+        if (m_characterController.isGrounded) //Apply the jump force to the player if they are grounded, performing the jump
         {
             m_verticalVelocity = m_jumpForce;
         }
     }
 
-    private void HandleGravity()
+    private void HandleGravity() 
     {
-        if (m_characterController.isGrounded && m_verticalVelocity < 0)
+        if (m_characterController.isGrounded && m_verticalVelocity < 0) //if the player is grounded, apply the initial fall velocity to the player
         {
             m_verticalVelocity = m_initialFallVelocity;
         }
 
-        m_verticalVelocity += m_gravity * Time.deltaTime;
+        m_verticalVelocity += m_gravity * Time.deltaTime; //Add the gravity value to the vertical velocity
     }
 
-    private void Die()
+    private void Die() //DIsables the character controller, respawns the player at their current checkpoint
     {
 
         Dictionary<string, object> data = new Dictionary<string, object>();
@@ -142,10 +138,10 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    private void CheckForTutorial()
+    private void CheckForTutorial() //Used to detect tutorial orbs infront of the player
     {
-        var ray = new Ray(m_mainCamera.transform.position, m_mainCamera.transform.forward);
-        if (Physics.Raycast(ray.origin, ray.direction, out RaycastHit hit, 5, m_tutorialLayerMask))
+        var ray = new Ray(m_mainCamera.transform.position, m_mainCamera.transform.forward); 
+        if (Physics.Raycast(ray.origin, ray.direction, out RaycastHit hit, 5, m_tutorialLayerMask)) //If the ray hits an object on the tutorial layer, enable to tutorial pop up text for that tutorial orb
         {
             var tutorial = hit.transform.GetComponent<TutorialPopups>();
 
@@ -153,18 +149,18 @@ public class PlayerController : MonoBehaviour
 
             UIManager.Instance.m_popUpText.text = tutorial.m_tutorialText;
         }
-        else
+        else //If the ray does not hit an object on the tutorial layer, disable the pop up text
         {
             UIManager.Instance.m_popUpText.enabled = false;
         }
     }
 
-    private void QuitGame(InputAction.CallbackContext context)
+    private void QuitGame(InputAction.CallbackContext context) //Quit the application
     {
         Application.Quit();
     }
 
-    private void HandleFreeCamToggle(InputAction.CallbackContext context)
+   /* private void HandleFreeCamToggle(InputAction.CallbackContext context) //Toggles between the player camera and the free camera when the freeCam input is presssed
     {
         if (freeCam)
         {
@@ -179,5 +175,5 @@ public class PlayerController : MonoBehaviour
             freeCam = true;
         }
 
-    }
+    } */
 }

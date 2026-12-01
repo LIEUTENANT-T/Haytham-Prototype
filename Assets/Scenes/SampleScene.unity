@@ -59317,8 +59317,8 @@ Transform:
   m_GameObject: {fileID: 1310525975}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0.000000014901159, z: -0.000000024544377, w: 0.7071068}
-  m_LocalPosition: {x: -108.000015, y: -85, z: -30.84}
-  m_LocalScale: {x: 1, y: 0.1, z: 2}
+  m_LocalPosition: {x: -107.875015, y: -85, z: -30.84}
+  m_LocalScale: {x: 1.05, y: 0.1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 692425427}
@@ -73319,6 +73319,9 @@ MonoBehaviour:
   camSpeed: 40
   verticalSpeed: 10
   lookSensitivity: 0.5
+  moveInput: {x: 0, y: 0}
+  lookInput: {x: 0, y: 0}
+  verticalMovement: {x: 0, y: 0, z: 0}
   freeCam: {fileID: 1979450117}
   moveAction: {fileID: 8712245438247641475, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   lookAction: {fileID: 3582442266415217892, guid: 052faaac586de48259a63d0c4782560b, type: 3}
@@ -96019,8 +96022,10 @@ MonoBehaviour:
   m_initialFallVelocity: -2
   m_fpsCamera: {fileID: 754946945}
   m_mainCamera: {fileID: 330585546}
+  m_moveAction: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_quitAction: {fileID: -553599783928037282, guid: c798fc4ee31714f4e91420d8d60fc2b1, type: 3}
   m_freeCamAction: {fileID: 1642909081551947093, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_jumpAction: {fileID: 0}
   m_tutorialLayerMask:
     serializedVersion: 2
     m_Bits: 512
